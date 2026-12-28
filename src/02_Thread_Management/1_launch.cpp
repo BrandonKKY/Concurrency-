@@ -1,3 +1,25 @@
+// 2.1 Launching a Thread and Passing Arguments
+//
+// Goal
+//   Learn the different things a std::thread can run, and how arguments get
+//   from the launching thread to the new one.
+//
+// What is covered
+//   - Launching with: a function, a function object, a lambda, a member function
+//   - Passing arguments: by copy, by reference (std::ref), by move (std::move)
+//
+// Lessons learnt
+//   - Most vexing parse: std::thread t(Task()); declares a function instead of
+//     starting a thread. Use braces: std::thread t(Task{});
+//   - For a member function, pass the member pointer, then the object, then the
+//     arguments: std::thread t(&Greeter::greet, &g, name);
+//   - Arguments are copied into the thread by default, even if the function takes
+//     a reference. Use std::ref to share the original.
+//   - Move-only types such as std::unique_ptr need std::move. Afterwards the
+//     thread owns the value and the original pointer is empty.
+//   - With std::ref or a pointer such as &g, the original must outlive the
+//     thread's use of it. Joining before it goes out of scope ensures that.
+
 #include <atomic>
 #include <iostream>
 #include <memory>

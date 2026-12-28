@@ -68,7 +68,7 @@ foreach(source IN LISTS sources)
   cmake_path(GET path STEM LAST_ONLY name)
   string(MAKE_C_IDENTIFIER "ex_${section}_${name}" target)
 
-  add_executable(${target} "${source}" "src/02_Thread_Management/Launching_and_Running_a_Thread.cpp")
+  add_executable(${target} "${source}")
   target_link_libraries(${target} PRIVATE options)
   set_target_properties(${target} PROPERTIES
     OUTPUT_NAME "${name}"

@@ -1,3 +1,26 @@
+// 1.1 Concurrency vs Parallelism
+//
+// Goal
+//   See the difference between concurrency (several tasks in progress at once)
+//   and parallelism (several tasks running at the same instant on different
+//   cores), and measure how far adding threads speeds up CPU-bound work.
+//
+// Experiments
+//   1. Two threads print "A" and "B" at the same time.
+//   2. A fixed amount of work is split across 1, 2, 4, 8... threads and timed.
+//
+// Lessons learnt
+//   - The order in which threads run is not guaranteed. The mix of A's and B's
+//     can change on every run, so never rely on it.
+//   - More threads only help while there are free hardware threads to run them.
+//     On my machine (28 hardware threads) the time kept dropping as the count
+//     got closer to 28.
+//   - Going past that (32 threads) was slower. The extra threads have to share
+//     cores, so the scheduler spends time switching between them.
+//   - hardware_concurrency() is only a hint and may return 0, so have a fallback.
+//   - An optimised build can delete a loop whose result is never used. volatile
+//     keeps the work in place here so there is something to time.
+
 #include <chrono>
 #include <iostream>
 #include <thread>
