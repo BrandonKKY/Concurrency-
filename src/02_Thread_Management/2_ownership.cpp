@@ -20,7 +20,7 @@
 //   - A std::thread can be moved but not copied, so exactly one object owns the
 //     running thread. Returning one from a function hands over that ownership.
 //   - C++20's std::jthread joins in its destructor, so it has this built in.
-//   - A detached thread is "fire and forget". It must not touch anything that can
+//   - A detached thread is "fire and forget". It must not touch anything that can die before it does, or it will be a dangling reference and undefined behavior.
 
 #include <chrono>
 #include <atomic>
