@@ -45,7 +45,7 @@ int main() {
 
 
 	constexpr unsigned long long total_work = 400'000'000;
-	for (unsigned n = 1; n <=hw * 4; n*= 2)
+	for (unsigned n = 1; n <= hw * 4; n*= 2)
 		std::cout << n << " thread(s): " << run_with_threads(n, total_work) << " ms\n";
 
 }
