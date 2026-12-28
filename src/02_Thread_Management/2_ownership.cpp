@@ -20,6 +20,7 @@
 //   - A std::thread can be moved but not copied, so exactly one object owns the
 //     running thread. Returning one from a function hands over that ownership.
 //   - C++20's std::jthread joins in its destructor, so it has this built in.
+//   - A detached thread is "fire and forget". It must not touch anything that can
 
 #include <chrono>
 #include <atomic>
@@ -30,7 +31,7 @@
 
 using namespace std::chrono_literals;
 
-constexpr bool DEMO_TERMINATE = false;
+constexpr bool DEMO_TERMINATE = true;
 
 class ThreadGuard {
 public:
@@ -68,7 +69,9 @@ int main() {
 	t1.join();
 	std::cout << "t1 joinable after join? " << t1.joinable() << "\n";
 
-	if (DEMO_TERMINATE) {}
+	if (DEMO_TERMINATE) {
+		std::thread oops([]{});
+	}
 
 	try {
 		std::thread t2([] {std::cout << "t2 working\n"; });
@@ -78,4 +81,19 @@ int main() {
 	catch (const std::exception& e) {
 		std::cout << "Exception caught: " << e.what() << " and t2 was still joined\n";
 	}
+
+	// C++20 's std::jthread joins in its destructor, so it has this built in.
+	{
+		std::jthread t3([] {std::cout << "jthread t3 working\n"; });
+	} // joined here automatically
+
+	// Threads live happily in containers (because they're movable)
+	std::vector<std::thread> workers;
+	for (int i = 0; i < 3; ++i) workers.push_back(make_worker(10 + i));
+	for (auto& w : workers) w.join();
+
+	// detach(): fire and forget. THe thread must not touch anything that can die before it does
+	std::thread daemon([] {});
+	daemon.detach();
+	std::cout << "daemon joinable after detach? " << daemon.joinable() << "\n";
 }
