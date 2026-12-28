@@ -28,6 +28,15 @@ ThreadSanitizer needs GCC or Clang on Linux or macOS (on Windows, use WSL).
 
 `./run.sh 00_setup/check` lists the concurrency features your compiler supports.
 
+## Visual Studio (Windows)
+
+Use **File > Open > Folder**, pick the `debug` preset, select your program next
+to the Run button and press Ctrl+F5. After adding a file, use
+**Project > Configure Cache** so it shows up in the list.
+
+- `asan` works, but checks memory errors only: MSVC has no UBSan.
+- `tsan` stops with an error: MSVC has no ThreadSanitizer. Use `run.sh` in WSL.
+
 ## Choosing a compiler
 
 Set `CXX` before the first build. To switch later, delete `build/` first.

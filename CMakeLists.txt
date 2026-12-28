@@ -36,6 +36,21 @@ endif()
 
 if(MSVC)
   target_compile_options(options INTERFACE /W4 /permissive- /Zc:__cplusplus)
+  if(SANITIZE MATCHES "thread")
+    message(FATAL_ERROR "MSVC has no ThreadSanitizer. Run the tsan preset in WSL instead (see README.md).")
+  elseif(SANITIZE MATCHES "address")
+    # MSVC has AddressSanitizer but not UBSan. It can't be combined with the
+    # /RTC runtime checks that CMake turns on in Debug, or incremental linking.
+    message(STATUS "MSVC: using AddressSanitizer only (no UBSan)")
+    string(REGEX REPLACE "/RTC[1csu]+" "" CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG}")
+    target_compile_options(options INTERFACE /fsanitize=address)
+    target_link_options(options INTERFACE /INCREMENTAL:NO)
+    # Programs need the ASan runtime DLL, which sits next to the compiler.
+    cmake_path(GET CMAKE_CXX_COMPILER PARENT_PATH compiler_dir)
+    file(GLOB asan_dlls "${compiler_dir}/clang_rt.asan_*dynamic-*.dll")
+  elseif(SANITIZE)
+    message(FATAL_ERROR "MSVC does not support SANITIZE=${SANITIZE}.")
+  endif()
 else()
   target_compile_options(options INTERFACE -Wall -Wextra -Wpedantic -Wshadow)
   if(SANITIZE)
@@ -58,4 +73,9 @@ foreach(source IN LISTS sources)
   set_target_properties(${target} PROPERTIES
     OUTPUT_NAME "${name}"
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/${section}")
+  if(asan_dlls)
+    add_custom_command(TARGET ${target} POST_BUILD
+      COMMAND "${CMAKE_COMMAND}" -E copy_if_different ${asan_dlls} "$<TARGET_FILE_DIR:${target}>"
+      VERBATIM)
+  endif()
 endforeach()
