@@ -23,7 +23,7 @@ private:
 };
 
 // 2) Build any atomic update with a CAS loop. Here: "store the max".
-int fetch_max(std::atomic<int>& target, int value) {
+int fetch_max(std::atomic<int>& target, int value) { // Always returns the oldest value
 	int expected = target.load();
 	while (expected < value && !target.compare_exchange_weak(expected, value)) {
 		// failed: 'expected' now holds the latest vlaue; loop re-checks it
@@ -65,7 +65,7 @@ int main() {
 	{
 		std::vector<std::jthread> threads;
 		for (int t = 0; t < 4; ++t)
-			threads.emplace_back([&, t] { for (int i = 0; i < 100'000; ++i) fetch_max(highest, 4); });
+			threads.emplace_back([&, t] { for (int i = 0; i < 100'000; ++i) fetch_max(highest, t * 100'000 + i); });
 	}
 	std::cout << "fetch_max from 4 threads: " << highest << " (expected 399999)\n";
 
